@@ -1,12 +1,10 @@
 import asyncio
 import io
-import os
 import sqlite3
 import urllib.parse
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from aiogram import Bot, Dispatcher, F, Router
-from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -21,24 +19,12 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 import qrcode
 
 # ================= CONFIG =================
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
-
-DEFAULT_ADMIN_IDS = {9229548356}
-env_admins = os.environ.get("ADMIN_IDS", "")
-if env_admins.strip():
-    ADMIN_IDS = {int(x.strip()) for x in env_admins.split(",") if x.strip().isdigit()}
-else:
-    ADMIN_IDS = DEFAULT_ADMIN_IDS
-
-DEFAULT_CHANNEL_ID = "-1004388973437"
+BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
+ADMIN_IDS = {123456789}  # Apni Telegram User ID yahan daalein (multiple allowed)
 DB_PATH = "subscription_bot.db"
 # ==========================================
 
 router = Router()
-
-
-def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
 
 
 def init_db():
@@ -78,10 +64,6 @@ def init_db():
             expires_at TEXT NOT NULL
         )
     """)
-    cur.execute(
-        "INSERT OR IGNORE INTO settings (key, value) VALUES ('channel_id', ?)",
-        (DEFAULT_CHANNEL_ID,),
-    )
     conn.commit()
     conn.close()
 
@@ -282,7 +264,7 @@ async def on_payment_utr(message: Message, state: FSMContext, bot: Bot):
             data["plan_id"],
             utr,
             data["screenshot_file_id"],
-            utc_now().isoformat(),
+            datetime.utcnow().isoformat(),
         ),
     )
     payment_id = cur.lastrowid
@@ -369,7 +351,7 @@ async def cb_adm_set_channel(callback: CallbackQuery, state: FSMContext):
         return
     await state.set_state(AdminStates.waiting_channel_id)
     await callback.message.answer(
-        "📢 Apne private/public **Channel ID** bhejein (e.g. `-1004388973437`).\n"
+        "📢 Apne private/public **Channel ID** bhejein (e.g. `-1001234567890`).\n"
         "_Note: Bot us channel mein Admin hona chahiye with Invite Users permission._",
         parse_mode="Markdown",
     )
@@ -531,7 +513,7 @@ async def cb_pay_approve(callback: CallbackQuery, bot: Bot):
         await callback.answer(f"Already {status}.", show_alert=True)
         return
 
-    expires_at = (utc_now() + timedelta(days=days)).isoformat()
+    expires_at = (datetime.utcnow() + timedelta(days=days)).isoformat()
     cur.execute("UPDATE payments SET status = 'approved' WHERE id = ?", (payment_id,))
     cur.execute(
         """
@@ -544,7 +526,7 @@ async def cb_pay_approve(callback: CallbackQuery, bot: Bot):
     conn.commit()
     conn.close()
 
-    channel_id = int(get_setting("channel_id", DEFAULT_CHANNEL_ID))
+    channel_id = int(get_setting("channel_id", "0"))
     invite = await bot.create_chat_invite_link(
         chat_id=channel_id,
         member_limit=1,
@@ -601,4 +583,17 @@ async def cb_pay_reject(callback: CallbackQuery, bot: Bot):
         caption=(callback.message.caption or "") + f"\n\n❌ **REJECTED** by {callback.from_user.id}",
         parse_mode="Markdown",
     )
-    await ca
+    await callback.answer("Rejected!")
+
+
+async def main():
+    init_db()
+    bot = Bot(token=BOT_TOKEN)
+    dp = Dispatcher()
+    dp.include_router(router)
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+    
