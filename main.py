@@ -689,6 +689,7 @@ def main():
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("admin", admin))
     app.add_handler(CommandHandler("stats", stats))
+    app.add_handler(CommandHandler("setqrcode", setqrcode))
 
     app.add_handler(
         CallbackQueryHandler(subscribe, pattern="^subscribe$")
