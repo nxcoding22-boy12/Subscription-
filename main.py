@@ -102,13 +102,13 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [
         [
             InlineKeyboardButton(
-                "💎 Buy VIP Subscription",
+                "💻 Buy Nx Subscription",
                 callback_data="subscribe"
             )
         ],
         [
             InlineKeyboardButton(
-                "📅 My Subscription",
+                "👁️‍🗨️ NX PREMIUM",
                 callback_data="myplan"
             )
         ]
