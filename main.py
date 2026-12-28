@@ -143,8 +143,6 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         welcome_text,
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
-
-
 # ================= SUBSCRIBE =================
 
 async def subscribe(update: Update, context: ContextTypes.DEFAULT_TYPE):
