@@ -6,12 +6,7 @@ import time
 import logging
 from datetime import datetime, timedelta, timezone
 
-from telegram import (
-    Update,
-    InlineKeyboardButton,
-    InlineKeyboardMarkup
-)
-
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     Application,
     CommandHandler,
@@ -21,15 +16,12 @@ from telegram.ext import (
     filters
 )
 
-# ================= CONFIG =================
+# =============== CONFIG ===============
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-
 ADMIN_ID = int(os.getenv("ADMIN_ID", "9229548356"))
 CHANNEL_ID = int(os.getenv("CHANNEL_ID", "-1006090111791"))
-
 QR_IMAGE_URL = os.getenv("QR_IMAGE_URL", "")
-
 DB_PATH = os.getenv("DB_PATH", "subscriptions.db")
 
 os.makedirs(os.path.dirname(DB_PATH) or ".", exist_ok=True)
@@ -38,11 +30,10 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     level=logging.INFO
 )
-
 logger = logging.getLogger(__name__)
 
 
-# ================= DATABASE =================
+# =============== DATABASE ===============
 
 def db():
     return sqlite3.connect(DB_PATH, timeout=30)
@@ -77,13 +68,12 @@ def setup_db():
         )
     """)
 
-    cur.execute("""
-        INSERT OR IGNORE INTO settings VALUES ('price', '33')
-    """)
-
-    cur.execute("""
-        INSERT OR IGNORE INTO settings VALUES ('days', '30')
-    """)
+    cur.execute(
+        "INSERT OR IGNORE INTO settings VALUES ('price', '33')"
+    )
+    cur.execute(
+        "INSERT OR IGNORE INTO settings VALUES ('days', '30')"
+    )
 
     con.commit()
     con.close()
@@ -96,54 +86,43 @@ def setting(key):
         (key,)
     ).fetchone()
     con.close()
-
     return row[0] if row else ""
 
 
 def save_setting(key, value):
     con = db()
-
     con.execute(
         "INSERT OR REPLACE INTO settings VALUES (?, ?)",
         (key, str(value))
     )
-
     con.commit()
     con.close()
 
 
-# ================= START =================
+# =============== START ===============
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     keyboard = [
-        [
-            InlineKeyboardButton(
-                "💻 Nx Subscription",
-                callback_data="subscribe"
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                "NX PREMIUM",
-                callback_data="myplan"
-            )
-        ]
+        [InlineKeyboardButton(
+            "💻 NX Subscription",
+            callback_data="subscribe"
+        )],
+        [InlineKeyboardButton(
+            "💎 NX PREMIUM",
+            callback_data="myplan"
+        )]
     ]
 
-    welcome_text = (
-        "ʜᴇʟʟᴏ ᴇᴠᴇʀʏᴏɴᴇ, ɪꜰ ᴀɴʏᴏɴᴇ ᴡᴀɴᴛꜱ ᴛᴏ ɢᴇᴛ "
-        "ᴍᴇᴍʙᴇʀꜱʜɪᴘ ꜰᴏʀ ᴛʜᴇ ɴx ᴘʀᴇᴍɪᴜᴍ ɢʀᴏᴜᴘ, "
-        "ᴘʟᴇᴀꜱᴇ ᴄʟɪᴄᴋ ᴛʜᴇ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴀɴᴅ "
-        "ᴄʜᴏᴏꜱᴇ ʜᴏᴡ ᴍᴀɴʏ ᴍᴏɴᴛʜꜱ ᴏꜰ "
-        "ᴍᴇᴍʙᴇʀꜱʜɪᴘ ʏᴏᴜ ᴡᴀɴᴛ"
-    )
-
     await update.message.reply_text(
-        welcome_text,
+        "ʜᴇʟʟᴏ ᴇᴠᴇʀʏᴏɴᴇ!\n\n"
+        "Welcome to NX PREMIUM Membership.\n"
+        "Click below to get your membership.",
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
-# ================= SUBSCRIBE =================
+
+
+# =============== SUBSCRIBE ===============
 
 async def subscribe(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -151,7 +130,9 @@ async def subscribe(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.answer()
 
     price = setting("price")
-    days = setting("days")
+    days = int(setting("days"))
+
+    duration = "Lifetime" if days == 0 else f"{days} Days"
 
     keyboard = [[
         InlineKeyboardButton(
@@ -161,13 +142,9 @@ async def subscribe(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ]]
 
     text = (
-        "ʜᴇʟʟᴏ ᴇᴠᴇʀʏᴏɴᴇ, ɪꜰ ᴀɴʏᴏɴᴇ ᴡᴀɴᴛꜱ ᴛᴏ ɢᴇᴛ "
-        "ᴍᴇᴍʙᴇʀꜱʜɪᴘ ꜰᴏʀ ᴛʜᴇ ɴx ᴘʀᴇᴍɪᴜᴍ ɢʀᴏᴜᴘ, "
-        "ᴘʟᴇᴀꜱᴇ ᴄʟɪᴄᴋ ᴛʜᴇ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴀɴᴅ "
-        "ᴄʜᴏᴏꜱᴇ ʜᴏᴡ ᴍᴀɴʏ ᴍᴏɴᴛʜꜱ ᴏꜰ "
-        "ᴍᴇᴍʙᴇʀꜱʜɪᴘ ʏᴏᴜ ᴡᴀɴᴛ\n\n"
+        "💎 NX PREMIUM MEMBERSHIP\n\n"
         f"Price: ₹{price}\n"
-        f"Duration: {days} Days\n\n"
+        f"Duration: {duration}\n\n"
         "1. Scan the QR Code below.\n"
         "2. Complete your payment.\n"
         "3. Submit your payment screenshot."
@@ -181,12 +158,12 @@ async def subscribe(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
     else:
         await query.message.reply_text(
-            text + "\n\nPayment QR is not configured yet.",
+            text + "\n\nPayment QR is not configured.",
             reply_markup=InlineKeyboardMarkup(keyboard)
         )
 
 
-# ================= PAID BUTTON =================
+# =============== PAID BUTTON ===============
 
 async def paid_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -201,7 +178,7 @@ async def paid_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-# ================= SCREENSHOT =================
+# =============== SCREENSHOT ===============
 
 async def screenshot(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -210,15 +187,11 @@ async def screenshot(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if not context.user_data.get("waiting_screenshot"):
         await update.message.reply_text(
-            "Please click Buy VIP Subscription first."
+            "Please click NX Subscription first."
         )
         return
 
     user = update.effective_user
-
-    if not update.message.photo:
-        return
-
     photo_id = update.message.photo[-1].file_id
 
     con = db()
@@ -259,7 +232,7 @@ async def screenshot(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"Payment ID: {payment_id}\n"
             f"User ID: {user.id}\n"
             f"Username: @{user.username or 'None'}\n"
-            f"Amount expected: ₹{setting('price')}"
+            f"Expected amount: ₹{setting('price')}"
         ),
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
@@ -270,7 +243,7 @@ async def screenshot(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-# ================= APPROVE / REJECT =================
+# =============== APPROVE / REJECT ===============
 
 async def payment_action(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -315,26 +288,26 @@ async def payment_action(update: Update, context: ContextTypes.DEFAULT_TYPE):
             (user_id,)
         ).fetchone()
 
-        start_time = now
+        if days == 0:
+            expiry = 0
 
-        if old and old[0] > now and old[1] == 1:
-            start_time = old[0]
+        else:
+            start_time = now
 
-        expiry = start_time + (days * 86400)
+            if old and old[1] == 1:
+                if old[0] == 0:
+                    expiry = 0
+                elif old[0] > now:
+                    start_time = old[0]
+                    expiry = start_time + days * 86400
+                else:
+                    expiry = now + days * 86400
+            else:
+                expiry = now + days * 86400
 
-        cur.execute("""
-            INSERT OR REPLACE INTO subscriptions
-            (user_id, expires_at, active)
-            VALUES (?, ?, 1)
-        """, (user_id, expiry))
-
-        cur.execute(
-            "UPDATE payments SET status='approved' WHERE id=?",
-            (payment_id,)
-        )
-
-        con.commit()
-        con.close()
+        if not (old and old[1] == 1 and old[0] == 0):
+            if days == 0:
+                expiry = 0
 
         try:
             invite = await context.bot.create_chat_invite_link(
@@ -343,54 +316,87 @@ async def payment_action(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 + timedelta(minutes=10),
                 member_limit=1
             )
+        except Exception:
+            con.close()
+            logger.exception("Invite creation failed")
+            await query.message.reply_text(
+                "❌ Invite creation failed.\n"
+                "Check CHANNEL_ID and bot admin permissions.\n"
+                "Payment remains pending."
+            )
+            return
 
+        cur.execute("""
+            INSERT OR REPLACE INTO subscriptions
+            (user_id, expires_at, active)
+            VALUES (?, ?, 1)
+        """, (user_id, expiry))
+
+        cur.execute(
+            "UPDATE payments SET status='approved' "
+            "WHERE id=? AND status='pending'",
+            (payment_id,)
+        )
+
+        if cur.rowcount != 1:
+            con.rollback()
+            con.close()
+            await query.message.reply_text("Already processed.")
+            return
+
+        con.commit()
+        con.close()
+
+        duration = "Lifetime" if days == 0 else f"{days} Days"
+
+        try:
             await context.bot.send_message(
                 chat_id=user_id,
                 text=(
-                    "🎉 Your payment has been approved!\n\n"
-                    f"Your VIP subscription is valid for {days} days.\n\n"
-                    "Join your Private VIP Channel using this link:\n"
+                    "🎉 PAYMENT APPROVED!\n\n"
+                    "💎 NX PREMIUM MEMBERSHIP\n"
+                    f"Duration: {duration}\n\n"
+                    "Join using your personal invite link:\n"
                     f"{invite.invite_link}\n\n"
-                    "⚠️ This link is for your use only."
+                    "⚠️ This link is for one use only "
+                    "and expires in 10 minutes."
                 )
             )
+        except Exception:
+            logger.exception("Could not notify user")
 
-            await query.message.reply_text(
-                f"✅ Payment #{payment_id} approved."
-            )
+        await query.message.reply_text(
+            f"✅ Payment #{payment_id} approved."
+        )
 
-        except Exception as e:
-
-            logger.exception("Invite creation or user notification failed")
-
-            await query.message.reply_text(
-                f"Approval saved, but invite/notification error: {e}"
-            )
-
-    else:
+    elif action == "reject":
 
         cur.execute(
-            "UPDATE payments SET status='rejected' WHERE id=?",
+            "UPDATE payments SET status='rejected' "
+            "WHERE id=? AND status='pending'",
             (payment_id,)
         )
 
         con.commit()
         con.close()
 
-        await context.bot.send_message(
-            chat_id=user_id,
-            text=(
-                "❌ Your payment request was rejected.\n"
-                "Please contact admin if you think this is a mistake."
+        try:
+            await context.bot.send_message(
+                chat_id=user_id,
+                text=(
+                    "❌ Your payment request was rejected.\n"
+                    "Please contact admin if needed."
+                )
             )
-        )
+        except Exception:
+            logger.exception("Could not notify rejected user")
 
         await query.message.reply_text(
             f"❌ Payment #{payment_id} rejected."
         )
 
 
-# ================= MY SUBSCRIPTION =================
+# =============== MY SUBSCRIPTION ===============
 
 async def myplan(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -408,27 +414,38 @@ async def myplan(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if not row or not row[1]:
         await query.message.reply_text(
-            "You do not have an active VIP subscription."
+            "❌ No active VIP subscription."
+        )
+        return
+
+    if row[0] == 0:
+        await query.message.reply_text(
+            "💎 NX PREMIUM\n\nStatus: Lifetime Active ♾️"
         )
         return
 
     if row[0] <= int(time.time()):
         await query.message.reply_text(
-            "Your VIP subscription has expired."
+            "⏰ Your subscription has expired."
         )
         return
 
     expiry = datetime.fromtimestamp(
-        row[0],
-        tz=timezone.utc
+        row[0], tz=timezone.utc
     ).strftime("%d-%m-%Y %H:%M UTC")
 
+    remaining = row[0] - int(time.time())
+    days_left = (remaining + 86399) // 86400
+
     await query.message.reply_text(
-        f"💎 Your VIP Subscription\n\nExpires: {expiry}"
+        "💎 NX PREMIUM\n\n"
+        "Status: Active ✅\n"
+        f"Days remaining: {days_left}\n"
+        f"Expires: {expiry}"
     )
 
 
-# ================= ADMIN PANEL =================
+# =============== ADMIN PANEL ===============
 
 async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -452,16 +469,14 @@ async def admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-# ================= STATISTICS =================
+# =============== STATISTICS ===============
 
 async def stats(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if update.effective_user.id != ADMIN_ID:
-
         if update.callback_query:
             await update.callback_query.answer(
-                "Not authorized!",
-                show_alert=True
+                "Not authorized!", show_alert=True
             )
         return
 
@@ -473,10 +488,12 @@ async def stats(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     con = db()
     cur = con.cursor()
+    now = int(time.time())
 
     members = cur.execute(
-        "SELECT COUNT(*) FROM subscriptions WHERE active=1 AND expires_at>?",
-        (int(time.time()),)
+        "SELECT COUNT(*) FROM subscriptions "
+        "WHERE active=1 AND (expires_at=0 OR expires_at>?)",
+        (now,)
     ).fetchone()[0]
 
     pending = cur.execute(
@@ -489,17 +506,20 @@ async def stats(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     con.close()
 
+    duration = setting("days")
+    duration = "Lifetime" if duration == "0" else duration + " days"
+
     await target.reply_text(
-        "📊 BOT STATISTICS\n\n"
+        "📊 NX PREMIUM STATISTICS\n\n"
         f"Active subscriptions: {members}\n"
         f"Pending payments: {pending}\n"
         f"Approved payments: {approved}\n"
-        f"Current price: ₹{setting('price')}\n"
-        f"Duration: {setting('days')} days"
+        f"Price: ₹{setting('price')}\n"
+        f"Duration: {duration}"
     )
 
 
-# ================= SET PRICE =================
+# =============== SET PRICE ===============
 
 async def setprice(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -508,7 +528,6 @@ async def setprice(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if not context.args:
         await update.message.reply_text(
-            "How much price do you want to set?\n"
             "Example: /setprice 50"
         )
         return
@@ -516,7 +535,7 @@ async def setprice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         price = float(context.args[0])
 
-        if price <= 0:
+        if not 0 < price <= 1000000:
             raise ValueError
 
     except ValueError:
@@ -532,7 +551,7 @@ async def setprice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-# ================= SET DAYS =================
+# =============== SET DAYS ===============
 
 async def setdays(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
@@ -541,31 +560,37 @@ async def setdays(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if not context.args:
         await update.message.reply_text(
-            "How many days do you want to set?\n"
-            "Example: /setdays 30"
+            "Usage:\n"
+            "/setdays 7\n"
+            "/setdays 30\n"
+            "/setdays 90\n"
+            "/setdays 365\n"
+            "/setdays 0 (Lifetime)"
         )
         return
 
     try:
         days = int(context.args[0])
 
-        if not 1 <= days <= 3650:
+        if not 0 <= days <= 3650:
             raise ValueError
 
     except ValueError:
         await update.message.reply_text(
-            "Enter days between 1 and 3650."
+            "Enter days between 0 and 3650."
         )
         return
 
     save_setting("days", days)
 
+    duration = "Lifetime ♾️" if days == 0 else f"{days} Days"
+
     await update.message.reply_text(
-        f"✅ Subscription duration updated to {days} days."
+        f"✅ Membership duration updated to {duration}."
     )
 
 
-# ================= EXPIRY CHECK =================
+# =============== EXPIRY CHECK ===============
 
 async def expiry_worker(application: Application):
 
@@ -575,13 +600,14 @@ async def expiry_worker(application: Application):
 
         try:
             now = int(time.time())
-
             con = db()
             cur = con.cursor()
 
             expired = cur.execute("""
                 SELECT user_id FROM subscriptions
-                WHERE active=1 AND expires_at<=?
+                WHERE active=1
+                AND expires_at>0
+                AND expires_at<=?
             """, (now,)).fetchall()
 
             for (user_id,) in expired:
@@ -599,9 +625,21 @@ async def expiry_worker(application: Application):
                     )
 
                     cur.execute(
-                        "UPDATE subscriptions SET active=0 WHERE user_id=?",
-                        (user_id,)
+                        "UPDATE subscriptions SET active=0 "
+                        "WHERE user_id=? AND expires_at>0 AND expires_at<=?",
+                        (user_id, now)
                     )
+
+                    try:
+                        await application.bot.send_message(
+                            chat_id=user_id,
+                            text=(
+                                "⏰ Your NX PREMIUM membership has expired.\n"
+                                "Contact admin for renewal."
+                            )
+                        )
+                    except Exception:
+                        logger.info("Could not notify user %s", user_id)
 
                 except Exception:
                     logger.exception(
@@ -618,25 +656,27 @@ async def expiry_worker(application: Application):
             if con:
                 con.close()
 
-        await asyncio.sleep(3600)
+        await asyncio.sleep(300)
 
 
-# ================= ERROR HANDLER =================
+# =============== ERROR HANDLER ===============
 
 async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE):
+
     logger.error(
         "Telegram update error",
         exc_info=context.error
     )
 
 
-# ================= POST INIT =================
+# =============== POST INIT ===============
 
 async def post_init(application: Application):
+
     application.create_task(expiry_worker(application))
 
 
-# ================= MAIN =================
+# =============== MAIN ===============
 
 def main():
 
@@ -687,7 +727,7 @@ def main():
 
     app.add_error_handler(error_handler)
 
-    logger.info("NX Premium Subscription Bot Started!")
+    logger.info("NX PREMIUM BOT STARTED!")
 
     app.run_polling()
 
