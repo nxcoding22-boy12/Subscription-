@@ -23,12 +23,12 @@ QR_IMAGE_URL = os.getenv("QR_IMAGE_URL", "").strip()
 DB_PATH = os.getenv("DB_PATH", "subscriptions.db")
 
 PLANS = {
-    7: "1 Week",
-    14: "2 Weeks",
-    30: "1 Month",
-    60: "2 Months",
+    14: "2 Week",
+    20: "1 month",
+    60: "2 Month",
     90: "3 Months",
     180: "6 Months",
+    365: "12 Months",
 }
 
 DEFAULT_PRICES = {
