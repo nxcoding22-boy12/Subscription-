@@ -197,10 +197,8 @@ async def screenshot(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     user = update.effective_user
     photo_id = update.message.photo[-1].file_id
-
     con = db()
     cur = con.cursor()
-
     cur.execute("""
         INSERT INTO payments (user_id, username, screenshot)
         VALUES (?, ?, ?)
@@ -382,7 +380,6 @@ async def myplan(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ).fetchone()
 
     con.close()
-
     if not row or not row[1]:
         await query.message.reply_text(
             "You do not have an active VIP subscription."
