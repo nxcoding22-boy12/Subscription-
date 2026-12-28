@@ -485,7 +485,7 @@ async def setprice(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if not context.args:
         await update.message.reply_text(
-            "Usage: /setprice 50"
+            "ʜᴏᴡ ᴍᴜᴄʜ ᴘʀɪᴄᴇ ᴅᴏ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ ꜱᴇᴛ : /setprice 50"
         )
         return
 
@@ -517,7 +517,7 @@ async def setdays(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     if not context.args:
         await update.message.reply_text(
-            "Usage: /setdays 30"
+            "ʜᴏᴡ ᴍᴀɴʏ ᴅᴀʏꜱ ᴅᴏ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ ꜱᴇᴛ: /setdays 30"
         )
         return
 
