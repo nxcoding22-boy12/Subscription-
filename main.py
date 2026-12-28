@@ -147,11 +147,7 @@ async def subscribe(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     text = (
         "ʜᴇʟʟᴏ ᴇᴠᴇʀʏᴏɴᴇ, ɪꜰ ᴀɴʏᴏɴᴇ ᴡᴀɴᴛꜱ ᴛᴏ ɢᴇᴛ ᴍᴇᴍʙᴇʀꜱʜɪᴘ ꜰᴏʀ ᴛʜᴇ ɴx ᴘʀᴇᴍɪᴜᴍ ɢʀᴏᴜᴘ, ᴘʟᴇᴀꜱᴇ ᴄʟɪᴄᴋ ᴛʜᴇ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴀɴᴅ ᴄʜᴏᴏꜱᴇ ʜᴏᴡ ᴍᴀɴʏ ᴍᴏɴᴛʜꜱ ᴏꜰ ᴍᴇᴍʙᴇʀꜱʜɪᴘ ʏᴏᴜ ᴡᴀɴᴛ\n\n"
-        f"Price: ₹{price}\n"
-        f"Duration: {days} Days\n\n"
-        "1. Scan the QR Code below.\n"
-        "2. Complete your payment.\n"
-        "3. Submit your payment screenshot."
+        ꜰ"ᴘʀɪᴄᴇ: ₹{ᴘʀɪᴄᴇ}\ɴ" ꜰ"ᴅᴜʀᴀᴛɪᴏɴ: {ᴅᴀʏꜱ} ᴅᴀʏꜱ\ɴ\ɴ" "1. ꜱᴄᴀɴ ᴛʜᴇ Qʀ ᴄᴏᴅᴇ ʙᴇʟᴏᴡ.\ɴ" "2. ᴄᴏᴍᴘʟᴇᴛᴇ ʏᴏᴜʀ ᴘᴀʏᴍᴇɴᴛ.\ɴ" "3. ꜱᴜʙᴍɪᴛ ʏᴏᴜʀ ᴘᴀʏᴍᴇɴᴛ ꜱᴄʀᴇᴇɴꜱʜᴏᴛ."
     )
 
     if QR_IMAGE_URL:
